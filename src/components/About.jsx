@@ -9,11 +9,11 @@ function About() {
         },
         {
             title: 'Web & Frameworks',
-            items: ['React', 'Flask', 'REST APIs', 'Tailwind CSS'],
+            items: ['React', 'Flask', 'FastAPI', 'REST APIs', 'Tailwind CSS'],
         },
         {
             title: 'Machine Learning',
-            items: ['PyTorch', 'Scikit-learn', 'Pandas', 'TensorFHugging Face Transformers', 'vLLMlow'],
+            items: ['PyTorch', 'Scikit-learn', 'Pandas', 'TensorFlow', 'Hugging Face Transformers', 'vLLM', 'llama.cpp', 'LoRA'],
         },
         {
             title: 'Tools & Platforms',
@@ -23,6 +23,19 @@ function About() {
     ]
 
     const projects = [
+        {
+            title: "LLM Inference Gateway",
+            description: [
+                "Built a FastAPI gateway that sits between clients and a self-hosted Qwen2.5-1.5B model served by llama.cpp, so access, load, and latency are handled in one place.",
+                "Authenticates every request by API key, with keys stored as SHA-256 hashes in PostgreSQL; unknown or revoked keys get a 401.",
+                "Serves three models from one running server by switching LoRA adapters per request: a text-to-SQL adapter and an instruction-following adapter, both fine-tuned in Colab and converted to GGUF.",
+                "Wrote an asyncio concurrency limiter with a FIFO queue that caps in-flight requests at the model server's 4 slots and releases slots correctly when clients disconnect mid-request.",
+                "Returns full or streamed (server-sent events) responses, and logs tokens, time to first token, and total latency for every request to PostgreSQL through an async connection pool.",
+                "Built a live React dashboard (requests/sec, p95 TTFT, errors, in-flight and queued requests) and a load tester that sends concurrent mixed requests across all models.",
+            ],
+            tech: ["Python", "FastAPI", "PostgreSQL", "asyncio", "llama.cpp", "LoRA", "React", "Docker"],
+            link: "https://github.com/Panteaforoutan/inference-gateway"
+        },
         {
             title: "BookFinder",
             description: [
@@ -48,6 +61,18 @@ function About() {
             ],
             tech: ["PyTorch", "LoRA", "vLLM", "Hugging Face Transformers", "Python"],
             link: "https://github.com/Panteaforoutan/151B_SP26_Competition"
+        },
+        {
+            title: "Network Stack: Reliable Transport & IP Router",
+            description: [
+                "Implemented a sliding-window reliable transport protocol in C with CRC-8 error detection, cumulative ACKs, out-of-order buffering, and retransmission timers, keeping window checks correct across 8-bit sequence number wraparound.",
+                "Added TCP-style congestion control: slow start, AIMD, and fast retransmit / fast recovery on triple duplicate ACKs.",
+                "Built an IP router that validates packets (lengths and checksums), forwards them using longest prefix match, and handles TTL expiry.",
+                "Resolved next-hop MAC addresses with an ARP cache and a queue of pending requests, retried once per second on a background thread and answered with ICMP host unreachable after 5 tries.",
+                "Generated ICMP echo replies and time-exceeded, net-unreachable, and port-unreachable errors.",
+            ],
+            tech: ["C", "TCP/IP", "ARP", "ICMP", "Networking"],
+            link: ""
         },
         {
             title: "UCSD Market Place",
@@ -142,7 +167,7 @@ function About() {
                         Hi, I'm Pantea <span className="text-[24px] italic font-normal text-(--text)">(Pon-teh-âh)</span>
                     </p>
                     <p className='pt-3 text-center lg:text-left text-base leading-7 max-w-2xl text-(--text-h) max-lg:text-[16px] [font-family:var(--sans)]'>
-                        I'm a senior Computer Science student at UC San Diego building machine learning systems and full-stack applications — from fine-tuning LLMs and building computer vision pipelines to shipping the frontend and backend around them. Currently looking for full-time SWE / ML roles.
+                        I'm a senior Computer Science student at UC San Diego who builds backend systems, full-stack applications, and machine learning tools — from an LLM inference gateway and a network stack in C to computer vision pipelines. Currently looking for full-time engineering roles.
                     </p>
 
                     <div className="flex flex-wrap justify-center lg:justify-start gap-2 pt-4">
@@ -164,9 +189,11 @@ function About() {
                                 <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-(--accent)/0 via-(--accent)/10 to-(--accent)/0" />
                                 <div className="flex items-baseline justify-between flex-wrap gap-x-2">
                                     <p className="text-left text-sm font-semibold text-(--text-h)">{project.title}</p>
-                                    <a href={project.link} target="_blank" rel="noopener noreferrer" className="text-left text-sm font-normal text-(--text) whitespace-nowrap hover:text-(--accent)">
-                                        View Project
-                                    </a>
+                                    {project.link && project.link !== "#" && (
+                                        <a href={project.link} target="_blank" rel="noopener noreferrer" className="text-left text-sm font-normal text-(--text) whitespace-nowrap hover:text-(--accent)">
+                                            View Project
+                                        </a>
+                                    )}
                                 </div>
                                 <div className="flex flex-wrap gap-2 pt-2">
                                     {project.tech.map((tech) => (
